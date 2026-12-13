@@ -9,7 +9,8 @@
 # from datetime import datetime
 
 from django.http import JsonResponse
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, authenticate, logout
+from django.views.decorators.http import require_POST
 import logging
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -23,7 +24,7 @@ logger = logging.getLogger(__name__)
 # Create your views here.
 
 # Create a `login_request` view to handle sign in request
-@csrf_exempt
+@require_POST
 def login_user(request):
     # Get username and password from request.POST dictionary
     data = json.loads(request.body)
@@ -39,7 +40,10 @@ def login_user(request):
     return JsonResponse(data)
 
 # Create a `logout_request` view to handle sign out request
-# def logout_request(request):
+@require_POST
+def logout_request(request):
+    logout(request)
+    return JsonResponse({"userName": "", "status": "Logged out"})
 # ...
 
 # Create a `registration` view to handle sign up request
