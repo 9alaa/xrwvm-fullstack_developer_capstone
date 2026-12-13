@@ -67,3 +67,33 @@ def logout_request(request):
 # Create a `add_review` view to submit a review
 # def add_review(request):
 # ...
+
+
+
+@require_POST
+def registration(request):
+    from django.contrib.auth.models import User
+    from django.db import IntegrityError
+    from django.core.exceptions import ValidationError
+    try:
+        data = json.loads(request.body)
+        user = User(username=data["userName"].strip(), email=data["email"].strip(),
+                    first_name=data["firstName"].strip(), last_name=data["lastName"].strip())
+        if not all([user.first_name, user.last_name, user.email]) or len(data["password"]) < 8:
+            raise ValueError()
+        user.set_password(data["password"])
+        user.full_clean()
+        user.save()
+    except (ValueError, KeyError, TypeError, AttributeError, IntegrityError, ValidationError):
+        return JsonResponse({"error": "Check your details or choose another username."}, status=400)
+    login(request, user)
+    return JsonResponse({"userName": user.username, "status": "Authenticated"})
+
+
+def get_cars(request):
+    from .models import CarMake, CarModel
+    models = CarModel.objects.select_related("car_make").order_by("id")
+    return JsonResponse({"CarMakes": list(CarMake.objects.values("id", "name")),
+                         "CarModels": [{"id": m.pk, "CarMake": m.car_make.name,
+                                        "CarModel": m.name, "type": m.type, "year": m.year}
+                                       for m in models]})

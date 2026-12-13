@@ -3,3 +3,6 @@ Django
 Pillow
 gunicorn
 python-dotenv
+
+
+vaderSentiment==3.3.2
