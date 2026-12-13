@@ -2,10 +2,14 @@
 from django.urls import path
 from django.conf.urls.static import static
 from django.conf import settings
-from . import views
+from . import views, dealers
 
 app_name = 'djangoapp'
 urlpatterns = [
+    path("get_dealers", dealers.dealers),
+    path("get_dealers/<str:state>", dealers.dealers),
+    path("dealer/<int:dealer_id>", dealers.detail),
+    path("add_review/<int:dealer_id>", dealers.post_review),
     path('register', views.registration, name='register'),
     path('get_cars', views.get_cars, name='get_cars'),
     path('login', views.login_user, name='login'),

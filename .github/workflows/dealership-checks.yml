@@ -1,0 +1,37 @@
+name: Dealership CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Build React frontend
+        run: bash build-ui.sh
+      - name: Check Django and run migrations
+        run: |
+          python manage.py check
+          python manage.py migrate --noinput
+      - name: Validate Express and test dealer data
+        run: |
+          node --check database/app.js
+          npm install --prefix database --no-audit --no-fund
+          DATA_MODE=json node database/app.js &
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3030/fetchDealers/Kansas | grep -q Kansas
+      - name: Verify the car catalog
+        run: python manage.py shell -c "from djangoapp.models import CarModel; assert CarModel.objects.count() >= 10"
